@@ -1,0 +1,36 @@
+name: 每日數據
+
+on:
+  schedule:
+    - cron: "17 15 * * *"   # 台北時間每天 23:17
+  workflow_dispatch:
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  insights:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 抓數據
+        env:
+          THREADS_TOKEN_ALLEN: ${{ secrets.THREADS_TOKEN_ALLEN }}
+          THREADS_TOKEN_YUKI: ${{ secrets.THREADS_TOKEN_YUKI }}
+          IG_TOKEN_ALLEN: ${{ secrets.IG_TOKEN_ALLEN }}
+          IG_TOKEN_YUKI: ${{ secrets.IG_TOKEN_YUKI }}
+        run: python scripts/insights.py
+      - name: 寫回數據
+        run: |
+          git config user.name "fys-scheduler"
+          git config user.email "fys-scheduler@users.noreply.github.com"
+          git pull --rebase -q
+          git add data/
+          git diff --cached --quiet || (git commit -m "每日數據" && git push)

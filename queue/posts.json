@@ -1,0 +1,13 @@
+[
+  {
+    "id": "example-001",
+    "account": "allen",
+    "platforms": ["threads"],
+    "pillar": "模型比較",
+    "publish_at": "2099-01-01T20:00:00+08:00",
+    "text": "（範例草稿，不會被發出）",
+    "images": [],
+    "made_with_ai": true,
+    "status": "draft"
+  }
+]

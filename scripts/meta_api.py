@@ -1,0 +1,130 @@
+"""Threads 與 Instagram 官方介面的共用呼叫（只用標準函式庫）。"""
+import json
+import os
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+THREADS_BASE = "https://graph.threads.net/v1.0"
+IG_BASE = "https://graph.instagram.com/v24.0"
+
+ACCOUNTS = ("allen", "yuki")
+
+
+def token(platform: str, account: str) -> str:
+    key = f"{'THREADS' if platform == 'threads' else 'IG'}_TOKEN_{account.upper()}"
+    value = os.environ.get(key, "").strip()
+    if not value:
+        raise RuntimeError(f"缺少 {key}（請到 GitHub 倉庫的 Secrets 設定）")
+    return value
+
+
+def _request(method: str, url: str, params: dict) -> dict:
+    data = None
+    if method == "GET":
+        url = f"{url}?{urllib.parse.urlencode(params)}"
+    else:
+        data = urllib.parse.urlencode(params).encode()
+    req = urllib.request.Request(url, data=data, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            return json.loads(resp.read().decode())
+    except urllib.error.HTTPError as e:
+        body = e.read().decode(errors="replace")
+        raise RuntimeError(f"{method} {url.split('?')[0]} 失敗 {e.code}: {body}") from None
+
+
+def get(url, params):
+    return _request("GET", url, params)
+
+
+def post(url, params):
+    return _request("POST", url, params)
+
+
+# ---------- Threads ----------
+
+def threads_publish(account: str, text: str, images: list[str], made_with_ai: bool) -> str:
+    tk = token("threads", account)
+    base = f"{THREADS_BASE}/me/threads"
+    if len(images) > 1:
+        children = []
+        for url in images:
+            r = post(base, {"media_type": "IMAGE", "image_url": url,
+                            "is_carousel_item": "true", "access_token": tk})
+            children.append(r["id"])
+        time.sleep(30)
+        params = {"media_type": "CAROUSEL", "children": ",".join(children),
+                  "text": text, "access_token": tk}
+    elif len(images) == 1:
+        params = {"media_type": "IMAGE", "image_url": images[0], "text": text, "access_token": tk}
+    else:
+        params = {"media_type": "TEXT", "text": text, "access_token": tk}
+    if made_with_ai:
+        params["is_made_with_ai"] = "true"
+    container = post(base, params)["id"]
+    time.sleep(30 if images else 3)  # 官方建議圖片容器等約 30 秒再發布
+    result = post(f"{THREADS_BASE}/me/threads_publish",
+                  {"creation_id": container, "access_token": tk})
+    return result["id"]
+
+
+def threads_insights(account: str, media_id: str) -> dict:
+    tk = token("threads", account)
+    r = get(f"{THREADS_BASE}/{media_id}/insights",
+            {"metric": "views,likes,replies,reposts,quotes,shares", "access_token": tk})
+    return {m["name"]: m["values"][0]["value"] for m in r.get("data", [])}
+
+
+def threads_refresh(account: str) -> dict:
+    return get("https://graph.threads.net/refresh_access_token",
+               {"grant_type": "th_refresh_token", "access_token": token("threads", account)})
+
+
+# ---------- Instagram ----------
+
+def _ig_wait(container_id: str, tk: str):
+    for _ in range(20):
+        status = get(f"{IG_BASE}/{container_id}", {"fields": "status_code", "access_token": tk})
+        if status.get("status_code") == "FINISHED":
+            return
+        if status.get("status_code") == "ERROR":
+            raise RuntimeError(f"IG 容器處理失敗：{status}")
+        time.sleep(6)
+    raise RuntimeError("IG 容器處理逾時")
+
+
+def ig_publish(account: str, caption: str, images: list[str], made_with_ai: bool) -> str:
+    if not images:
+        raise RuntimeError("IG 不能發純文字貼文，至少要一張圖")
+    tk = token("ig", account)
+    base = f"{IG_BASE}/me/media"
+    if len(images) > 1:
+        children = []
+        for url in images:
+            r = post(base, {"image_url": url, "is_carousel_item": "true", "access_token": tk})
+            _ig_wait(r["id"], tk)
+            children.append(r["id"])
+        params = {"media_type": "CAROUSEL", "children": ",".join(children),
+                  "caption": caption, "access_token": tk}
+    else:
+        params = {"image_url": images[0], "caption": caption, "access_token": tk}
+    if made_with_ai:
+        params["is_ai_generated"] = "true"
+    container = post(base, params)["id"]
+    _ig_wait(container, tk)
+    result = post(f"{IG_BASE}/me/media_publish", {"creation_id": container, "access_token": tk})
+    return result["id"]
+
+
+def ig_insights(account: str, media_id: str) -> dict:
+    tk = token("ig", account)
+    r = get(f"{IG_BASE}/{media_id}/insights",
+            {"metric": "reach,views,likes,comments,saved,shares", "access_token": tk})
+    return {m["name"]: m["values"][0]["value"] for m in r.get("data", [])}
+
+
+def ig_refresh(account: str) -> dict:
+    return get("https://graph.instagram.com/refresh_access_token",
+               {"grant_type": "ig_refresh_token", "access_token": token("ig", account)})

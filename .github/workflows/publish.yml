@@ -1,0 +1,41 @@
+name: 排程發文
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"   # 每 15 分鐘檢查一次（GitHub 可能延遲數分鐘）
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "演練模式（不真的發文）"
+        type: boolean
+        default: false
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 發文
+        env:
+          THREADS_TOKEN_ALLEN: ${{ secrets.THREADS_TOKEN_ALLEN }}
+          THREADS_TOKEN_YUKI: ${{ secrets.THREADS_TOKEN_YUKI }}
+          IG_TOKEN_ALLEN: ${{ secrets.IG_TOKEN_ALLEN }}
+          IG_TOKEN_YUKI: ${{ secrets.IG_TOKEN_YUKI }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+        run: python scripts/publish.py
+      - name: 寫回發文結果
+        run: |
+          git config user.name "fys-scheduler"
+          git config user.email "fys-scheduler@users.noreply.github.com"
+          git add queue/posts.json
+          git diff --cached --quiet || (git commit -m "發文結果更新" && git push)
