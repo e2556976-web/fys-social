@@ -47,7 +47,8 @@ def post(url, params):
 
 # ---------- Threads ----------
 
-def threads_publish(account: str, text: str, images: list[str], made_with_ai: bool) -> str:
+def threads_publish(account: str, text: str, images: list[str], made_with_ai: bool,
+                    reply_to_id: str | None = None) -> str:
     tk = token("threads", account)
     base = f"{THREADS_BASE}/me/threads"
     if len(images) > 1:
@@ -65,6 +66,8 @@ def threads_publish(account: str, text: str, images: list[str], made_with_ai: bo
         params = {"media_type": "TEXT", "text": text, "access_token": tk}
     if made_with_ai:
         params["is_made_with_ai"] = "true"
+    if reply_to_id:
+        params["reply_to_id"] = reply_to_id
     container = post(base, params)["id"]
     time.sleep(30 if images else 3)  # 官方建議圖片容器等約 30 秒再發布
     result = post(f"{THREADS_BASE}/me/threads_publish",
@@ -118,6 +121,11 @@ def ig_publish(account: str, caption: str, images: list[str], made_with_ai: bool
     _ig_wait(container, tk)
     result = post(f"{IG_BASE}/{IG_USER_IDS[account]}/media_publish", {"creation_id": container, "access_token": tk})
     return result["id"]
+
+
+def ig_comment(account: str, media_id: str, message: str) -> str:
+    return post(f"{IG_BASE}/{media_id}/comments",
+                {"message": message, "access_token": token("ig", account)})["id"]
 
 
 def ig_insights(account: str, media_id: str) -> dict:

@@ -4,6 +4,7 @@
 """
 import json
 import sys
+import time
 import traceback
 from datetime import datetime, timezone
 from pathlib import Path
@@ -52,8 +53,20 @@ def main():
                     media_id = "DRY_RUN"
                 elif platform == "threads":
                     media_id = meta_api.threads_publish(p["account"], p["text"], imgs, ai)
+                    if p.get("reply"):  # 第二則：串在第一則底下；失敗也不重發主貼文
+                        try:
+                            time.sleep(5)
+                            meta_api.threads_publish(p["account"], p["reply"], [], ai, reply_to_id=media_id)
+                        except Exception as e:
+                            print(f"[第二則失敗] {p['id']}: {e}")
                 elif platform == "instagram":
                     media_id = meta_api.ig_publish(p["account"], p.get("ig_caption") or p["text"], imgs, ai)
+                    if p.get("ig_comment"):  # IG 沒有串文，用第一則留言代替；失敗也不重發主貼文
+                        try:
+                            time.sleep(5)
+                            meta_api.ig_comment(p["account"], media_id, p["ig_comment"])
+                        except Exception as e:
+                            print(f"[留言失敗] {p['id']}: {e}")
                 else:
                     raise RuntimeError(f"未知平台 {platform}")
                 results[platform] = {"id": media_id,

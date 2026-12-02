@@ -2,12 +2,33 @@
   {
     "id": "example-001",
     "account": "allen",
-    "platforms": ["threads"],
+    "platforms": [
+      "threads"
+    ],
     "pillar": "模型比較",
     "publish_at": "2099-01-01T20:00:00+08:00",
     "text": "（範例草稿，不會被發出）",
     "images": [],
     "made_with_ai": true,
     "status": "draft"
+  },
+  {
+    "id": "2026W49-Y1",
+    "account": "yuki",
+    "platforms": [
+      "threads",
+      "instagram"
+    ],
+    "pillar": "Yuki日常",
+    "publish_at": "2026-12-03T12:30:00+08:00",
+    "text": "這張照片，你覺得是真人還是 AI？\n留言猜猜看，答案在下一則 👇",
+    "reply": "我是 Yuki，F.Y.Studio 的美術總監，100% AI 生成 🤖\n你猜對了嗎？\n之後會在這裡記錄工作室的日常，歡迎來看我們怎麼做片～",
+    "ig_caption": "這張照片，你覺得是真人還是 AI？\n留言猜猜看，答案在留言區 👇",
+    "ig_comment": "答案：我是 Yuki，F.Y.Studio 的美術總監，100% AI 生成 🤖\n你猜對了嗎？之後會在這裡記錄工作室的日常～",
+    "images": [
+      "media/2026-W49/Y1_Yuki.png"
+    ],
+    "made_with_ai": true,
+    "status": "approved"
   }
 ]
