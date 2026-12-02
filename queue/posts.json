@@ -35,19 +35,6 @@
     ]
   },
   {
-    "id": "2026W49-A1",
-    "account": "allen",
-    "platforms": [
-      "threads"
-    ],
-    "pillar": "C自我介紹",
-    "publish_at": "2026-12-03T21:30:00+08:00",
-    "text": "我是 Allen，一個人開 AI 影像工作室。\n沒有團隊，夥伴全是 AI。每天下班後擠 2 小時做片。\n\n這裡會發三種東西：\n1️⃣ 同一段提示詞，丟給不同模型，看誰比較強\n2️⃣ 精品產品影像，拆給你看光怎麼打\n3️⃣ 做片的幕後，包含失敗的那些\n\n你最想先看哪一種？留言數字就好 👇",
-    "images": [],
-    "made_with_ai": false,
-    "status": "draft"
-  },
-  {
     "id": "2026W49-A2",
     "account": "allen",
     "platforms": [
