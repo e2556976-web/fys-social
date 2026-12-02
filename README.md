@@ -19,6 +19,9 @@ Allen（yu.ai.cgi）與 Yuki（yuki_f.y.s）的 Threads／IG 自動排程發文�
 | `pillar` | 內容類別（模型比較、精品產品圖、幕後拆解、工作室日常、粉絲出題） |
 | `publish_at` | 台北時間，例如 `2026-12-05T20:00:00+08:00` |
 | `text` | Threads 內文（500 字內）；IG 沒有另外寫 `ig_caption` 時也用這段 |
+| `ig_images` | IG 專用圖（JPEG、比例 4:5～1.91:1），沒填就用 images |
+| `reply` | Threads 第二則（串在第一則底下） |
+| `ig_comment` | IG 發文後自動留的第一則留言 |
 | `images` | 圖片路徑，放在 `media/` 資料夾，或完整網址；IG 至少要一張，多張會變輪播 |
 | `made_with_ai` | 預設 `true`，貼文會顯示官方的 AI 資訊標籤 |
 

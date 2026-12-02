@@ -60,7 +60,8 @@ def main():
                         except Exception as e:
                             print(f"[第二則失敗] {p['id']}: {e}")
                 elif platform == "instagram":
-                    media_id = meta_api.ig_publish(p["account"], p.get("ig_caption") or p["text"], imgs, ai)
+                    ig_imgs = image_urls({"images": p.get("ig_images") or p.get("images", [])}, repo)  # IG 只收 JPEG、比例 4:5～1.91:1
+                    media_id = meta_api.ig_publish(p["account"], p.get("ig_caption") or p["text"], ig_imgs, ai)
                     if p.get("ig_comment"):  # IG 沒有串文，用第一則留言代替；失敗也不重發主貼文
                         try:
                             time.sleep(5)
