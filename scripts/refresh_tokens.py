@@ -1,4 +1,5 @@
-"""每兩週執行：延長 4 組授權碼的效期（官方效期 60 天），並用 gh 寫回 Secrets。
+"""每兩週執行：延長 Threads 兩組授權碼的效期（官方效期 60 天），並用 gh 寫回 Secrets。
+IG 授權碼是系統用戶權杖，不會過期，不用延長。
 
 需要倉庫 Secret「GH_PAT」（只限本倉庫、權限 Secrets: Read and write 的細粒度個人存取權杖）。
 沒有 GH_PAT 時只檢查授權碼是否還能用，不會寫回。
@@ -16,7 +17,7 @@ def main():
     can_write = bool(os.environ.get("GH_TOKEN"))
     failed = []
     for account in meta_api.ACCOUNTS:
-        for platform, fn in (("threads", meta_api.threads_refresh), ("ig", meta_api.ig_refresh)):
+        for platform, fn in (("threads", meta_api.threads_refresh),):
             name = f"{'THREADS' if platform == 'threads' else 'IG'}_TOKEN_{account.upper()}"
             try:
                 new = fn(account)["access_token"]

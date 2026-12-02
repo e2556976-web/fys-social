@@ -8,13 +8,17 @@ import meta_api  # noqa: E402
 
 ok = True
 for account in meta_api.ACCOUNTS:
-    for platform, url in (("threads", f"{meta_api.THREADS_BASE}/me"), ("ig", f"{meta_api.IG_BASE}/me")):
+    for platform in ("threads", "ig"):
         name = f"{'THREADS' if platform == 'threads' else 'IG'}_TOKEN_{account.upper()}"
         if not os.environ.get(name):
             print(f"[未設定] {name}")
             continue
         try:
-            r = meta_api.get(url, {"fields": "username", "access_token": meta_api.token(platform, account)})
+            if platform == "threads":
+                r = meta_api.get(f"{meta_api.THREADS_BASE}/me",
+                                 {"fields": "username", "access_token": meta_api.token(platform, account)})
+            else:
+                r = meta_api.ig_profile(account)
             print(f"[可用] {name} → @{r.get('username')}")
         except Exception as e:
             ok = False

@@ -7,7 +7,9 @@ import urllib.parse
 import urllib.request
 
 THREADS_BASE = "https://graph.threads.net/v1.0"
-IG_BASE = "https://graph.instagram.com/v24.0"
+# IG 走「統一登入」：授權碼是系統用戶權杖（不會過期），要用 graph.facebook.com 加 IG 帳號編號
+IG_BASE = "https://graph.facebook.com/v24.0"
+IG_USER_IDS = {"allen": "17841450827211114", "yuki": "17841475936339742"}
 
 ACCOUNTS = ("allen", "yuki")
 
@@ -99,7 +101,7 @@ def ig_publish(account: str, caption: str, images: list[str], made_with_ai: bool
     if not images:
         raise RuntimeError("IG 不能發純文字貼文，至少要一張圖")
     tk = token("ig", account)
-    base = f"{IG_BASE}/me/media"
+    base = f"{IG_BASE}/{IG_USER_IDS[account]}/media"
     if len(images) > 1:
         children = []
         for url in images:
@@ -114,7 +116,7 @@ def ig_publish(account: str, caption: str, images: list[str], made_with_ai: bool
         params["is_ai_generated"] = "true"
     container = post(base, params)["id"]
     _ig_wait(container, tk)
-    result = post(f"{IG_BASE}/me/media_publish", {"creation_id": container, "access_token": tk})
+    result = post(f"{IG_BASE}/{IG_USER_IDS[account]}/media_publish", {"creation_id": container, "access_token": tk})
     return result["id"]
 
 
@@ -125,6 +127,6 @@ def ig_insights(account: str, media_id: str) -> dict:
     return {m["name"]: m["values"][0]["value"] for m in r.get("data", [])}
 
 
-def ig_refresh(account: str) -> dict:
-    return get("https://graph.instagram.com/refresh_access_token",
-               {"grant_type": "ig_refresh_token", "access_token": token("ig", account)})
+def ig_profile(account: str) -> dict:
+    return get(f"{IG_BASE}/{IG_USER_IDS[account]}",
+               {"fields": "username", "access_token": token("ig", account)})

@@ -7,7 +7,7 @@ Allen（yu.ai.cgi）與 Yuki（yuki_f.y.s）的 Threads／IG 自動排程發文�
 2. 你核准後，Claude 把那幾篇改成 `approved`。
 3. 每 15 分鐘檢查一次，時間到的 `approved` 貼文自動發出，結果寫回同一個檔案（`published` 或 `failed`）。
 4. 每天台北時間 23:17 抓一次數據，存進 `data/insights.csv`。
-5. 每月 1 號、15 號自動延長授權碼效期。
+5. 每月 1 號、15 號自動延長 Threads 授權碼效期（IG 授權碼不會過期）。
 
 **草稿永遠不會被發出，只有 `approved` 才會。**
 
