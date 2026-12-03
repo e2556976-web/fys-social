@@ -29,10 +29,20 @@
       "media/2026-W49/Y1_Yuki.png"
     ],
     "made_with_ai": true,
-    "status": "approved",
+    "status": "published",
     "ig_images": [
       "media/2026-W49/Y1_Yuki_ig.jpg"
-    ]
+    ],
+    "results": {
+      "threads": {
+        "id": "18051246737828561",
+        "published_at": "2026-12-03T04:52:31.615310+00:00"
+      },
+      "instagram": {
+        "id": "18106335545368081",
+        "published_at": "2026-12-03T04:52:50.443701+00:00"
+      }
+    }
   },
   {
     "id": "2026W49-A2",
