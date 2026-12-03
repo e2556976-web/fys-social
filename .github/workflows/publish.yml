@@ -3,6 +3,9 @@ name: 排程發文
 on:
   schedule:
     - cron: "*/15 * * * *"   # 每 15 分鐘檢查一次（GitHub 可能延遲數分鐘）
+  push:
+    branches: [main]
+    paths: [".publish-trigger"]   # 推一個 commit 改這個檔，就會立刻檢查發文（補 GitHub 排程延遲）
   workflow_dispatch:
     inputs:
       dry_run:
