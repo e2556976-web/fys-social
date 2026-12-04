@@ -1,0 +1,6 @@
+[失敗] THREADS_TOKEN_ALLEN: GET https://graph.threads.net/v1.0/me 失敗 400: {"error":{"message":"API access blocked.","code":200,"type":"OAuthException","error_subcode":5258005,"fbtrace_id":"A2PfKllr74aZIX6-A6BxOdj"}}
+[失敗] IG_TOKEN_ALLEN: GET https://graph.facebook.com/v24.0/17841450827211114 失敗 400: {"error":{"message":"API access blocked.","code":200,"type":"OAuthException","error_subcode":5258005,"fbtrace_id":"Ar5rkYbnpCZzuVlR8iCARPZ"}}
+[失敗] THREADS_TOKEN_YUKI: GET https://graph.threads.net/v1.0/me 失敗 400: {"error":{"message":"API access blocked.","code":200,"type":"OAuthException","error_subcode":5258005,"fbtrace_id":"AztpjJS3QPB7UaVyn2W-MQ7"}}
+[失敗] IG_TOKEN_YUKI: GET https://graph.facebook.com/v24.0/17841475936339742 失敗 400: {"error":{"message":"API access blocked.","code":200,"type":"OAuthException","error_subcode":5258005,"fbtrace_id":"AhhricIlRvEhzaq8L9KEumd"}}
+[交叉不可用] IG_TOKEN_ALLEN → yuki: GET https://graph.facebook.com/v24.0/17841475936339742 失敗 400: {"error":{"message":"API access blocked.","code":200,"typ
+[交叉不可用] IG_TOKEN_YUKI → allen: GET https://graph.facebook.com/v24.0/17841450827211114 失敗 400: {"error":{"message":"API access blocked.","code":200,"typ
