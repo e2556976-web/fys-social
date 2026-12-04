@@ -3,6 +3,9 @@ name: 每日數據
 on:
   schedule:
     - cron: "17 15 * * *"   # 台北時間每天 23:17
+  push:
+    branches: [main]
+    paths: [".insights-trigger"]
   workflow_dispatch:
 
 concurrency:

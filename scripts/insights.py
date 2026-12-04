@@ -19,8 +19,10 @@ FIELDS = ["date", "post_id", "account", "platform", "pillar", "media_id",
 def main():
     posts = json.loads(QUEUE.read_text(encoding="utf-8"))
     today = datetime.now(ZoneInfo("Asia/Taipei")).date().isoformat()
+    OUT.parent.mkdir(exist_ok=True)
     new_file = not OUT.exists()
     rows = []
+    errors = []
     for p in posts:
         for platform, res in p.get("results", {}).items():
             mid = res.get("id")
@@ -30,11 +32,15 @@ def main():
                 m = (meta_api.threads_insights if platform == "threads" else meta_api.ig_insights)(p["account"], mid)
             except Exception as e:
                 print(f"[略過] {p['id']} {platform}: {e}")
+                errors.append(f"{today} {p['id']} {platform}: {str(e)[:400]}")
                 continue
             row = {"date": today, "post_id": p["id"], "account": p["account"], "platform": platform,
                    "pillar": p.get("pillar", ""), "media_id": mid}
             row.update({k: m.get(k, "") for k in FIELDS if k in m})
             rows.append(row)
+    if errors:
+        with (ROOT / "data" / "insights_errors.log").open("a", encoding="utf-8") as f:
+            f.write("\n".join(errors) + "\n")
     if not rows:
         print("沒有可抓的數據")
         return
