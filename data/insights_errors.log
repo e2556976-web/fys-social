@@ -1,0 +1,2 @@
+2026-12-04 2026W49-Y1 threads: GET https://graph.threads.net/v1.0/18051246737828561/insights 失敗 400: {"error":{"message":"API access blocked.","code":200,"type":"OAuthException","error_subcode":5258005,"fbtrace_id":"APqVA5o5HKvHvD37QVGNNu4"}}
+2026-12-04 2026W49-Y1 instagram: GET https://graph.facebook.com/v24.0/18106335545368081/insights 失敗 400: {"error":{"message":"API access blocked.","code":200,"type":"OAuthException","error_subcode":5258005,"fbtrace_id":"Absl3HGy5f_KTOxW3-CI7ng"}}
