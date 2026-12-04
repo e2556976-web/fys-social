@@ -19,6 +19,10 @@ TPE = ZoneInfo("Asia/Taipei")
 RAW_BASE = "https://raw.githubusercontent.com/{repo}/main/"
 
 
+def to_url(path: str, repo: str) -> str:
+    return path if path.startswith("http") else RAW_BASE.format(repo=repo) + path.lstrip("/")
+
+
 def image_urls(post: dict, repo: str) -> list[str]:
     urls = []
     for img in post.get("images", []):
@@ -51,6 +55,14 @@ def main():
                 ai = p.get("made_with_ai", True)
                 if dry_run:
                     media_id = "DRY_RUN"
+                elif platform == "threads" and p.get("video"):
+                    media_id = meta_api.threads_publish_video(p["account"], p["text"], to_url(p["video"], repo), ai)
+                    if p.get("reply"):
+                        try:
+                            time.sleep(5)
+                            meta_api.threads_publish(p["account"], p["reply"], [], ai, reply_to_id=media_id)
+                        except Exception as e:
+                            print(f"[第二則失敗] {p['id']}: {e}")
                 elif platform == "threads":
                     media_id = meta_api.threads_publish(p["account"], p["text"], imgs, ai)
                     if p.get("reply"):  # 第二則：串在第一則底下；失敗也不重發主貼文
@@ -59,6 +71,17 @@ def main():
                             meta_api.threads_publish(p["account"], p["reply"], [], ai, reply_to_id=media_id)
                         except Exception as e:
                             print(f"[第二則失敗] {p['id']}: {e}")
+                elif platform == "instagram" and p.get("video"):
+                    cover = p.get("ig_cover")
+                    media_id = meta_api.ig_publish_reel(p["account"], p.get("ig_caption") or p["text"],
+                                                        to_url(p["video"], repo), ai,
+                                                        to_url(cover, repo) if cover else None)
+                    if p.get("ig_comment"):
+                        try:
+                            time.sleep(5)
+                            meta_api.ig_comment(p["account"], media_id, p["ig_comment"])
+                        except Exception as e:
+                            print(f"[留言失敗] {p['id']}: {e}")
                 elif platform == "instagram":
                     ig_imgs = image_urls({"images": p.get("ig_images") or p.get("images", [])}, repo)  # IG 只收 JPEG、比例 4:5～1.91:1
                     media_id = meta_api.ig_publish(p["account"], p.get("ig_caption") or p["text"], ig_imgs, ai)

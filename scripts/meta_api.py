@@ -75,6 +75,26 @@ def threads_publish(account: str, text: str, images: list[str], made_with_ai: bo
     return result["id"]
 
 
+def threads_publish_video(account: str, text: str, video_url: str, made_with_ai: bool) -> str:
+    """Threads 影片貼文：建立容器 → 等處理完成 → 發布。"""
+    tk = token("threads", account)
+    params = {"media_type": "VIDEO", "video_url": video_url, "text": text, "access_token": tk}
+    if made_with_ai:
+        params["is_made_with_ai"] = "true"
+    container = post(f"{THREADS_BASE}/me/threads", params)["id"]
+    for _ in range(40):
+        st = get(f"{THREADS_BASE}/{container}", {"fields": "status,error_message", "access_token": tk})
+        if st.get("status") == "FINISHED":
+            break
+        if st.get("status") in ("ERROR", "EXPIRED"):
+            raise RuntimeError(f"Threads 影片處理失敗：{st}")
+        time.sleep(10)
+    else:
+        raise RuntimeError("Threads 影片處理逾時")
+    return post(f"{THREADS_BASE}/me/threads_publish",
+                {"creation_id": container, "access_token": tk})["id"]
+
+
 def threads_insights(account: str, media_id: str) -> dict:
     tk = token("threads", account)
     r = get(f"{THREADS_BASE}/{media_id}/insights",
@@ -89,8 +109,8 @@ def threads_refresh(account: str) -> dict:
 
 # ---------- Instagram ----------
 
-def _ig_wait(container_id: str, tk: str):
-    for _ in range(20):
+def _ig_wait(container_id: str, tk: str, tries: int = 20):
+    for _ in range(tries):
         status = get(f"{IG_BASE}/{container_id}", {"fields": "status_code", "access_token": tk})
         if status.get("status_code") == "FINISHED":
             return
@@ -121,6 +141,22 @@ def ig_publish(account: str, caption: str, images: list[str], made_with_ai: bool
     _ig_wait(container, tk)
     result = post(f"{IG_BASE}/{IG_USER_IDS[account]}/media_publish", {"creation_id": container, "access_token": tk})
     return result["id"]
+
+
+def ig_publish_reel(account: str, caption: str, video_url: str, made_with_ai: bool,
+                    cover_url: str | None = None) -> str:
+    """IG Reels（同時分享到動態）：影片要 9:16、MP4、H.264＋AAC。"""
+    tk = token("ig", account)
+    params = {"media_type": "REELS", "video_url": video_url, "caption": caption,
+              "share_to_feed": "true", "access_token": tk}
+    if cover_url:
+        params["cover_url"] = cover_url
+    if made_with_ai:
+        params["is_ai_generated"] = "true"
+    container = post(f"{IG_BASE}/{IG_USER_IDS[account]}/media", params)["id"]
+    _ig_wait(container, tk, tries=60)  # 影片處理較久，最多等約 6 分鐘
+    return post(f"{IG_BASE}/{IG_USER_IDS[account]}/media_publish",
+                {"creation_id": container, "access_token": tk})["id"]
 
 
 def ig_comment(account: str, media_id: str, message: str) -> str:
