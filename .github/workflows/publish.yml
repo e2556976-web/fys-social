@@ -41,4 +41,7 @@ jobs:
           git config user.name "fys-scheduler"
           git config user.email "fys-scheduler@users.noreply.github.com"
           git add queue/posts.json
-          git diff --cached --quiet || (git commit -m "發文結果更新" && git push)
+          git diff --cached --quiet && exit 0
+          git commit -m "發文結果更新"
+          git pull --rebase -q
+          git push

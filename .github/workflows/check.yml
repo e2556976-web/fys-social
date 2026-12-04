@@ -32,6 +32,8 @@ jobs:
         run: |
           git config user.name "fys-scheduler"
           git config user.email "fys-scheduler@users.noreply.github.com"
-          git pull --rebase -q
           git add data/check.log
-          git diff --cached --quiet || (git commit -m "授權碼檢查結果" && git push)
+          git diff --cached --quiet && exit 0
+          git commit -m "授權碼檢查結果"
+          git pull --rebase -q
+          git push

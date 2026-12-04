@@ -34,6 +34,8 @@ jobs:
         run: |
           git config user.name "fys-scheduler"
           git config user.email "fys-scheduler@users.noreply.github.com"
-          git pull --rebase -q
           git add data/
-          git diff --cached --quiet || (git commit -m "每日數據" && git push)
+          git diff --cached --quiet && exit 0
+          git commit -m "每日數據"
+          git pull --rebase -q
+          git push
