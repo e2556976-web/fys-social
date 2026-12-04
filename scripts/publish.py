@@ -19,6 +19,21 @@ TPE = ZoneInfo("Asia/Taipei")
 RAW_BASE = "https://raw.githubusercontent.com/{repo}/main/"
 
 
+def post_replies(p: dict, media_id: str, ai: bool):
+    """Threads 串文：reply 可以是一段文字或多段（依序往下串）；失敗也不重發主貼文。"""
+    replies = p.get("reply") or []
+    if isinstance(replies, str):
+        replies = [replies]
+    parent = media_id
+    for i, text in enumerate(replies, 1):
+        try:
+            time.sleep(5)
+            parent = meta_api.threads_publish(p["account"], text, [], ai, reply_to_id=parent)
+        except Exception as e:
+            print(f"[第 {i+1} 則失敗] {p['id']}: {e}")
+            break
+
+
 def to_url(path: str, repo: str) -> str:
     return path if path.startswith("http") else RAW_BASE.format(repo=repo) + path.lstrip("/")
 
@@ -57,24 +72,14 @@ def main():
                     media_id = "DRY_RUN"
                 elif platform == "threads" and p.get("video"):
                     media_id = meta_api.threads_publish_video(p["account"], p["text"], to_url(p["video"], repo), ai)
-                    if p.get("reply"):
-                        try:
-                            time.sleep(5)
-                            meta_api.threads_publish(p["account"], p["reply"], [], ai, reply_to_id=media_id)
-                        except Exception as e:
-                            print(f"[第二則失敗] {p['id']}: {e}")
+                    post_replies(p, media_id, ai)
                 elif platform == "threads":
                     media_id = meta_api.threads_publish(p["account"], p["text"], imgs, ai)
-                    if p.get("reply"):  # 第二則：串在第一則底下；失敗也不重發主貼文
-                        try:
-                            time.sleep(5)
-                            meta_api.threads_publish(p["account"], p["reply"], [], ai, reply_to_id=media_id)
-                        except Exception as e:
-                            print(f"[第二則失敗] {p['id']}: {e}")
-                elif platform == "instagram" and p.get("video"):
+                    post_replies(p, media_id, ai)
+                elif platform == "instagram" and (p.get("ig_video") or p.get("video")):
                     cover = p.get("ig_cover")
                     media_id = meta_api.ig_publish_reel(p["account"], p.get("ig_caption") or p["text"],
-                                                        to_url(p["video"], repo), ai,
+                                                        to_url(p.get("ig_video") or p["video"], repo), ai,
                                                         to_url(cover, repo) if cover else None)
                     if p.get("ig_comment"):
                         try:
