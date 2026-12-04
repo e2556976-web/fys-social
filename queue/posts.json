@@ -174,5 +174,22 @@
     ],
     "made_with_ai": true,
     "status": "approved"
+  },
+  {
+    "id": "2026W50-PIN-A",
+    "account": "allen",
+    "platforms": [
+      "threads"
+    ],
+    "pillar": "置頂",
+    "publish_at": "2026-12-05T21:30:00+08:00",
+    "text": "F.Y.Studio 飛魚工作室｜AI 電影級影像 🎬\n\n我們用 AI 做看起來像真的拍出來的影像：\n精品產品廣告、品牌短片、概念影片\n作品曾參加 Higgsfield 國際 AI 影片競賽\n\n在這裡你會看到：\n🎨 審美圖鑑｜一幅名畫 × 多種設計風格，附完整提示詞\n🖼 名畫故事｜用 AI 讓名畫活過來\n💎 精品影像｜珠寶、手錶、香水的光怎麼打\n🎓 AI 影像課程｜籌備中，追蹤就能第一時間收到消息\n\n喜歡就追蹤，一起把審美練起來 ✨",
+    "reply": [
+      "合作項目：\n・精品產品影像／AI 廣告製作\n・AI 影片生成代製（商品、短影音、品牌概念片）\n・企業與個人 AI 影像課程（籌備中）\n\n作品集 👉 fystudio.pages.dev\n合作請直接私訊 📩"
+    ],
+    "images": [],
+    "made_with_ai": false,
+    "status": "approved",
+    "note": "發出後請在 App 置頂"
   }
 ]
