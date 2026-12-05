@@ -173,7 +173,17 @@
       "media/2026-W50/Y2_museum_ig.jpg"
     ],
     "made_with_ai": true,
-    "status": "approved"
+    "status": "published",
+    "results": {
+      "threads": {
+        "id": "18114225490914954",
+        "published_at": "2026-12-05T04:32:33.452834+00:00"
+      },
+      "instagram": {
+        "id": "17918840904501976",
+        "published_at": "2026-12-05T04:32:45.588053+00:00"
+      }
+    }
   },
   {
     "id": "2026W50-PIN-A",
