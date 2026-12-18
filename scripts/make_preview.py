@@ -36,7 +36,7 @@ for p in posts:
 <p class="note">{html.escape(p.get("note",""))}</p></section>''')
 
 doc = f'''<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>W51 貼文預覽</title><style>
+<title>{prefix} 貼文預覽</title><style>
 :root{{--bg:#111113;--fg:#ece9e2;--dim:#9a968e;--line:#2c2b29;--gold:#d6b26e}}
 body{{margin:0;background:var(--bg);color:var(--fg);font-family:"Noto Sans TC","PingFang TC",sans-serif;padding:16px}}
 h1{{font-size:22px;margin:8px 0 4px}} .sub{{color:var(--dim);font-size:14px;margin-bottom:16px}}
@@ -49,7 +49,7 @@ h1{{font-size:22px;margin:8px 0 4px}} .sub{{color:var(--dim);font-size:14px;marg
 .ph{{height:120px;flex:1;display:flex;align-items:center;justify-content:center;border:1px dashed #5a4417;border-radius:6px;color:var(--dim)}}
 pre{{white-space:pre-wrap;font-family:inherit;margin:6px 0;line-height:1.6}} .txt{{font-size:15px}}
 details{{color:var(--dim);font-size:13px}} .note{{color:var(--dim);font-size:13px;border-top:1px solid var(--line);padding-top:8px}}
-</style></head><body><h1>F.Y.Studio｜2026-W51 貼文預覽（12/6–12/12）</h1>
+</style></head><body><h1>F.Y.Studio｜{prefix} 貼文預覽</h1>
 <div class="sub">全部為草稿（draft），核准前不會發出。圖片為 IG 版本。</div>{"".join(cards)}</body></html>'''
 open(out, "w", encoding="utf-8").write(doc)
 print(out, os.path.getsize(out))
